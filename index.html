@@ -274,6 +274,13 @@
       .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 16px; }
       .card h2 { margin: 0 0 4px; font-size: 1.08rem; font-weight: 800; }
       .card .sub { margin: 0 0 14px; font-size: .88rem; color: var(--muted); }
+      /* Zona de agregar producto: destacada para identificarla de un vistazo */
+      .card.add-zone { border: 2px solid var(--stitch); box-shadow: 0 2px 4px rgba(18, 40, 63, .08), 0 14px 30px -12px rgba(221, 122, 30, .5); }
+      .add-zone-head { display: flex; align-items: center; gap: 12px; background: var(--denim-deep); color: #eef3f9; margin: -16px -16px 14px; padding: 14px 16px; border-radius: 8px 8px 0 0; border-bottom: 3px dashed var(--stitch); }
+      .add-zone-head h2 { margin: 0; font-size: 1.32rem; font-weight: 800; color: #fff; letter-spacing: .01em; }
+      .add-zone-head .sub { margin: 2px 0 0; color: #b9cbdd; }
+      .add-zone-icon { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--stitch); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+      .add-zone-icon svg { width: 27px; height: 27px; }
 
       /* ---------- Forms ---------- */
       form .field { margin-bottom: 12px; }
@@ -677,14 +684,6 @@
         </span>
       </div>
 
-      <!-- Period summary -->
-      <div class="periods" id="periods">
-        <div class="period"><div class="plabel">Hoy</div><div class="ptotal num" data-p="hoy">$0</div><div class="pbs num" data-bs="hoy">≈ Bs 0,00</div><div class="pprofit num" data-u="hoy">Ganancia: —</div><div class="pexpense num zero" data-e="hoy">Gastos: $0,00</div><div class="preal num" data-r="hoy">Ganancia real: —</div><div class="pmeta" data-m="hoy">0 ventas · 0 unidades</div></div>
-        <div class="period"><div class="plabel">Esta semana</div><div class="ptotal num" data-p="semana">$0</div><div class="pbs num" data-bs="semana">≈ Bs 0,00</div><div class="pprofit num" data-u="semana">Ganancia: —</div><div class="pexpense num zero" data-e="semana">Gastos: $0,00</div><div class="preal num" data-r="semana">Ganancia real: —</div><div class="pmeta" data-m="semana">0 ventas · 0 unidades</div></div>
-        <div class="period"><div class="plabel">Esta quincena</div><div class="ptotal num" data-p="quincena">$0</div><div class="pbs num" data-bs="quincena">≈ Bs 0,00</div><div class="pprofit num" data-u="quincena">Ganancia: —</div><div class="pexpense num zero" data-e="quincena">Gastos: $0,00</div><div class="preal num" data-r="quincena">Ganancia real: —</div><div class="pmeta" data-m="quincena">0 ventas · 0 unidades</div></div>
-        <div class="period"><div class="plabel">Este mes</div><div class="ptotal num" data-p="mes">$0</div><div class="pbs num" data-bs="mes">≈ Bs 0,00</div><div class="pprofit num" data-u="mes">Ganancia: —</div><div class="pexpense num zero" data-e="mes">Gastos: $0,00</div><div class="preal num" data-r="mes">Ganancia real: —</div><div class="pmeta" data-m="mes">0 ventas · 0 unidades</div></div>
-      </div>
-
       <!-- Aviso de poco stock -->
       <div class="stock-alert" id="stockAlert" role="alert" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
@@ -712,6 +711,13 @@
 
       <!-- ============ VENTAS ============ -->
       <section class="panel" id="panel-ventas" role="tabpanel" aria-labelledby="tab-ventas">
+        <!-- Resumen por período: solo se ve en la sección Ventas -->
+        <div class="periods" id="periods">
+          <div class="period"><div class="plabel">Hoy</div><div class="ptotal num" data-p="hoy">$0</div><div class="pbs num" data-bs="hoy">≈ Bs 0,00</div><div class="pprofit num" data-u="hoy">Ganancia: —</div><div class="pexpense num zero" data-e="hoy">Gastos: $0,00</div><div class="preal num" data-r="hoy">Ganancia real: —</div><div class="pmeta" data-m="hoy">0 ventas · 0 unidades</div></div>
+          <div class="period"><div class="plabel">Esta semana</div><div class="ptotal num" data-p="semana">$0</div><div class="pbs num" data-bs="semana">≈ Bs 0,00</div><div class="pprofit num" data-u="semana">Ganancia: —</div><div class="pexpense num zero" data-e="semana">Gastos: $0,00</div><div class="preal num" data-r="semana">Ganancia real: —</div><div class="pmeta" data-m="semana">0 ventas · 0 unidades</div></div>
+          <div class="period"><div class="plabel">Esta quincena</div><div class="ptotal num" data-p="quincena">$0</div><div class="pbs num" data-bs="quincena">≈ Bs 0,00</div><div class="pprofit num" data-u="quincena">Ganancia: —</div><div class="pexpense num zero" data-e="quincena">Gastos: $0,00</div><div class="preal num" data-r="quincena">Ganancia real: —</div><div class="pmeta" data-m="quincena">0 ventas · 0 unidades</div></div>
+          <div class="period"><div class="plabel">Este mes</div><div class="ptotal num" data-p="mes">$0</div><div class="pbs num" data-bs="mes">≈ Bs 0,00</div><div class="pprofit num" data-u="mes">Ganancia: —</div><div class="pexpense num zero" data-e="mes">Gastos: $0,00</div><div class="preal num" data-r="mes">Ganancia real: —</div><div class="pmeta" data-m="mes">0 ventas · 0 unidades</div></div>
+        </div>
         <div class="card chart-card">
           <div class="list-head chart-head">
             <h2>Gráfica de ventas</h2>
@@ -968,9 +974,14 @@
       <!-- ============ PRODUCTOS ============ -->
       <section class="panel active" id="panel-productos" role="tabpanel" aria-labelledby="tab-productos">
         <div class="grid">
-          <div class="card">
-            <h2 id="productFormTitle">Agregar producto</h2>
-            <p class="sub">Guárdalo una vez y elígelo al vender o anotar un pedido.</p>
+          <div class="card add-zone">
+            <div class="add-zone-head">
+              <span class="add-zone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>
+              <div>
+                <h2 id="productFormTitle">Agregar producto</h2>
+                <p class="sub">Guárdalo una vez y elígelo al vender o anotar un pedido.</p>
+              </div>
+            </div>
             <div class="form-err" id="productErr"></div>
             <div class="form-archived-note" id="productArchivedNote" hidden>Este producto está archivado porque se agotó. Agrega existencias y guarda: volverá solo a la lista activa.</div>
             <form id="productForm" novalidate>

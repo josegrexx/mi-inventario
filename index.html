@@ -560,6 +560,76 @@
       .linked-photo { display: flex; align-items: center; gap: 9px; margin-top: 8px; }
       .linked-photo img { width: 46px; height: 46px; object-fit: cover; border-radius: 7px; border: 1px solid var(--line); cursor: pointer; }
       .linked-photo span { font-size: .83rem; color: var(--muted); font-weight: 600; }
+
+      /* ---------- Productos guardados: tarjetas tipo catálogo ---------- */
+      .saved-head { display: flex; align-items: center; gap: 12px; margin: -16px -16px 14px; padding: 14px 16px; background: var(--denim-soft); border-bottom: 3px dashed var(--stitch); border-radius: 9px 9px 0 0; }
+      .saved-head h2 { margin: 0; font-size: 1.22rem; font-weight: 800; color: var(--denim-deep); letter-spacing: .01em; }
+      @media (prefers-color-scheme: dark) { .saved-head h2 { color: var(--ink); } }
+      .saved-head .saved-sub { margin: 1px 0 0; font-size: .84rem; color: var(--muted); font-weight: 600; }
+      .saved-head .count { margin-left: auto; flex: none; background: var(--denim-deep); color: #fff; font-size: .8rem; font-weight: 800; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+      .saved-head .count:empty { display: none; }
+      li.prod-card.is-archived { background: var(--surface); }
+      li.prod-card.is-archived .prod-media { opacity: .82; }
+      li.prod-card.is-archived .prod-body { background: var(--surface-2); }
+      @media (prefers-color-scheme: dark) { .saved-head .count { background: var(--stitch); color: #12283f; } }
+      .saved-icon { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 11px; background: var(--denim-deep); color: #fff; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(18,40,63,.25); }
+      .saved-icon svg { width: 23px; height: 23px; }
+      ul.items.products-list { gap: 13px; }
+      li.prod-card { padding: 0; overflow: hidden; display: flex; align-items: stretch; gap: 0; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+      li.prod-card.is-out { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+      li.prod-card.is-low { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+      .prod-media { flex: 0 0 108px; width: 108px; min-height: 138px; position: relative; background: var(--denim-soft); }
+      .prod-media img.prod-thumb-lg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; background: var(--surface-2); }
+      .prod-no-photo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 10px 6px; text-align: center; background: repeating-linear-gradient(135deg, var(--denim-soft) 0 10px, var(--surface-2) 10px 20px); color: var(--denim); }
+      .prod-no-photo .np-initials { font-size: 1.55rem; font-weight: 800; letter-spacing: .02em; line-height: 1; color: var(--denim-deep); }
+      @media (prefers-color-scheme: dark) { .prod-no-photo .np-initials { color: var(--ink); } }
+      .prod-no-photo .np-label { font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+      .prod-no-photo .np-label svg { width: 13px; height: 13px; }
+      .prod-body { flex: 1; min-width: 0; padding: 12px 14px 13px; display: flex; flex-direction: column; }
+      .prod-top { display: flex; align-items: flex-start; gap: 8px; }
+      .prod-top .iname { font-size: 1.06rem; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+      .stock-badge { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; letter-spacing: .02em; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+      .stock-badge::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: currentColor; flex: none; }
+      .stock-badge.sb-ok { background: var(--ok-soft); color: var(--ok); }
+      .stock-badge.sb-low { background: var(--warn-soft); color: var(--warn); }
+      .stock-badge.sb-out { background: var(--danger-soft); color: var(--danger); }
+      .stock-badge.sb-arch { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+      .prod-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+      .prod-stats.ps-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pstat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px 6px; min-width: 0; }
+      .pstat .ps-label { display: block; font-size: .64rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
+      .pstat .ps-value { display: block; font-weight: 700; font-size: .98rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pstat .ps-bs { display: block; font-size: .68rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+      .pstat.ps-price { background: var(--denim-deep); border-color: var(--denim-deep); }
+      .pstat.ps-price .ps-label { color: #a9c3de; }
+      .pstat.ps-price .ps-value { color: #fff; font-size: 1.08rem; }
+      .pstat.ps-price .ps-bs { color: #a9c3de; }
+      .pstat.ps-profit { background: var(--ok-soft); border-color: transparent; }
+      .pstat.ps-profit .ps-value { color: var(--ok); }
+      .prod-sizes { margin-top: 10px; }
+      .prod-sizes .pz-label { font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 5px; }
+      .prod-sizes .pz-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .prod-sizes .chip { font-size: .78rem; padding: 3px 9px; }
+      .prod-note { margin-top: 9px; font-size: .87rem; color: var(--muted); font-style: italic; overflow-wrap: anywhere; background: var(--surface-2); border-radius: 8px; padding: 7px 10px; }
+      .prod-supplier { margin-top: 8px; font-size: .83rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+      .prod-supplier svg { width: 15px; height: 15px; flex: none; color: var(--denim); }
+      .prod-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 11px; }
+      .prod-actions .btn-edit-prod { background: var(--denim); border-color: var(--denim); color: #fff; }
+      @media (prefers-color-scheme: dark) { .prod-actions .btn-edit-prod { color: #0c141f; } }
+      .prod-actions .btn-del-prod:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+      li.prod-card .restock-row { margin-top: 10px; }
+      @media (max-width: 480px) {
+        .prod-media { flex-basis: 84px; width: 84px; min-height: 126px; }
+        .prod-no-photo .np-initials { font-size: 1.25rem; }
+        .prod-body { padding: 11px 11px 12px; }
+        .prod-top { flex-wrap: wrap; }
+        .stock-badge { margin-left: 0; }
+        .prod-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+        .pstat { padding: 6px 7px 5px; }
+        .pstat .ps-value { font-size: .86rem; }
+        .pstat.ps-price .ps-value { font-size: .94rem; }
+        .pstat .ps-bs { display: none; }
+      }
       .lightbox { display: none; position: fixed; inset: 0; background: rgba(8,18,30,.82); z-index: 60; align-items: center; justify-content: center; padding: 18px; }
       .lightbox.show { display: flex; }
       .lightbox img { max-width: 100%; max-height: 86vh; border-radius: 10px; background: #fff; object-fit: contain; }
@@ -1057,7 +1127,11 @@
           </div>
 
           <div class="card">
-            <div class="list-head"><h2>Productos guardados</h2><span class="count" id="productsCount"></span></div>
+            <div class="saved-head">
+              <span class="saved-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="M3.3 7 12 12l8.7-5"></path><path d="M12 22V12"></path></svg></span>
+              <div><h2>Productos guardados</h2><p class="saved-sub">Tus modelos listos para vender y pedir</p></div>
+              <span class="count" id="productsCount"></span>
+            </div>
             <div class="search-wrap">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
               <input type="search" id="productSearch" placeholder="Buscar prenda rápido…" autocomplete="off" aria-label="Buscar prenda en productos guardados" />
@@ -2875,6 +2949,50 @@
         var cls = t.stock <= 0 ? "chip-stock-out" : (t.stock <= LOW_STOCK ? "chip-stock-low" : "chip-size");
         return '<span class="chip ' + cls + '">' + esc(t.talla) + " · " + t.stock + "</span>";
       }
+      /* Tarjetas de producto (Productos guardados): foto grande o marcador
+         con iniciales, precio destacado y datos en cajitas. */
+      function prodInitials(name) {
+        var words = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return "—";
+        if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+        return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+      }
+      function prodStockBadge(stock, archived) {
+        if (archived) return '<span class="stock-badge sb-arch">Archivado</span>';
+        if (stock <= 0) return '<span class="stock-badge sb-out">Agotado</span>';
+        if (stock <= LOW_STOCK) return '<span class="stock-badge sb-low">Poco stock · ' + stock + "</span>";
+        return '<span class="stock-badge sb-ok">Quedan ' + stock + "</span>";
+      }
+      function prodStateClass(stock) { return stock <= 0 ? " is-out" : (stock <= LOW_STOCK ? " is-low" : ""); }
+      function prodMedia(p) {
+        if (p.foto) return '<div class="prod-media"><img class="prod-thumb-lg" src="' + esc(p.foto) + '" alt="Foto de ' + esc(p.nombre) + '" data-lightbox-img data-caption="' + esc(p.nombre) + '" /></div>';
+        return '<div class="prod-media" aria-hidden="true"><div class="prod-no-photo"><span class="np-initials">' + esc(prodInitials(p.nombre)) + '</span><span class="np-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="1.6"></circle><path d="M21 15l-4.5-4.5L7 20"></path></svg>Sin foto</span></div></div>';
+      }
+      function pstat(label, usd, cls) {
+        var bs = bsApprox(usd);
+        return '<div class="pstat ' + (cls || "") + '"><span class="ps-label">' + label + '</span><span class="ps-value num">' + money(usd) + "</span>" + (bs ? '<span class="ps-bs num">' + esc(bs) + "</span>" : "") + "</div>";
+      }
+      function prodStats(p) {
+        var c = productCost(p);
+        var total = (p.stock || 0) * (p.precio || 0);
+        if (c != null) {
+          var pct = p.precio > 0 ? " · " + Math.round((p.precio - c) / p.precio * 100) + "%" : "";
+          return '<div class="prod-stats">' + pstat("Precio", p.precio, "ps-price") + pstat("Costo c/u", c, "") +
+            '<div class="pstat ps-profit"><span class="ps-label">Ganancia c/u' + pct + '</span><span class="ps-value num">' + money(p.precio - c) + "</span>" + (bsApprox(p.precio - c) ? '<span class="ps-bs num">' + esc(bsApprox(p.precio - c)) + "</span>" : "") + "</div></div>";
+        }
+        return '<div class="prod-stats">' + pstat("Precio", p.precio, "ps-price") +
+          '<div class="pstat"><span class="ps-label">En stock</span><span class="ps-value num">' + (p.stock || 0) + ((p.stock || 0) === 1 ? " unidad" : " unidades") + "</span></div>" +
+          pstat("Valor total", total, "") + "</div>";
+      }
+      function prodSizes(p) {
+        if (!p.tallas || !p.tallas.length) return "";
+        return '<div class="prod-sizes"><span class="pz-label">Tallas · quedan</span><span class="pz-chips">' + p.tallas.map(function (t) { return sizeChip(t); }).join("") + "</span></div>";
+      }
+      function prodSupplier(p) {
+        var s = supplierName(p);
+        if (!s) return "";
+        return '<div class="prod-supplier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"></path><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Proveedor: ' + esc(s) + "</span></div>";
+      }
       function renderArchivedProducts() {
         var section = $("archivedSection"), box = $("archivedList");
         if (!section || !box) return;
@@ -2888,24 +3006,21 @@
           box.innerHTML = '<div class="empty"><strong>Sin archivados para «' + esc(q) + '»</strong>Prueba con otra palabra o limpia el buscador.</div>';
           return;
         }
-        box.innerHTML = '<ul class="items">' + shown.map(function (p) {
+        box.innerHTML = '<ul class="items products-list">' + shown.map(function (p) {
           var inner =
-            '<div class="line1"><span class="iname">' + esc(p.nombre) + '</span>' + amountStack('<span class="iamount num">' + money(p.precio) + "</span>", p.precio) + "</div>" +
-            '<div class="meta"><span class="chip chip-archivado">Archivado</span>' + stockChip(p.stock) +
-            (productCost(p) != null ? "<span>Costo " + money(p.costo) + bsParen(p.costo) + " c/u</span>" : "") + "</div>" +
-            (p.tallas && p.tallas.length ? '<div class="meta">' + p.tallas.map(function (t) { return sizeChip(t); }).join("") + "</div>" : "") +
-            (p.nota ? '<div class="note">' + esc(p.nota) + "</div>" : "") +
+            '<div class="prod-top"><span class="iname">' + esc(p.nombre) + "</span>" + prodStockBadge(p.stock, true) + "</div>" +
+            prodStats(p) +
+            prodSizes(p) +
+            (p.nota ? '<div class="prod-note">' + esc(p.nota) + "</div>" : "") +
+            prodSupplier(p) +
             '<div class="restock-row">' +
             (p.tallas && p.tallas.length ? '<select class="restock-size" aria-label="Talla a reponer de ' + esc(p.nombre) + '">' + p.tallas.map(function (t) { return '<option value="' + esc(t.talla) + '">Talla ' + esc(t.talla) + " · quedan " + t.stock + "</option>"; }).join("") + "</select>" : "") +
             '<input type="number" class="restock-qty" min="1" step="1" inputmode="numeric" placeholder="Cantidad" aria-label="Cantidad que llegó de ' + esc(p.nombre) + '" />' +
             '<button type="button" class="btn btn-archive btn-small" data-restock-add="' + esc(p.id) + '">Agregar stock</button></div>' +
-            '<div class="actions"><button type="button" class="btn btn-ghost btn-small" data-restock-product="' + esc(p.id) + '">Editar ficha</button>' +
+            '<div class="prod-actions"><button type="button" class="btn btn-ghost btn-small" data-restock-product="' + esc(p.id) + '">Editar ficha</button>' +
             '<button type="button" class="btn btn-ghost btn-small" data-unarchive-product="' + esc(p.id) + '">Desarchivar</button>' +
-            '<button type="button" class="btn btn-ghost btn-small" data-del-product="' + esc(p.id) + '">Borrar</button></div>';
-          if (p.foto) {
-            return '<li class="item has-photo is-archived"><img class="prod-thumb" src="' + esc(p.foto) + '" alt="Foto de ' + esc(p.nombre) + '" data-lightbox-img data-caption="' + esc(p.nombre) + '" /><div class="item-main">' + inner + "</div></li>";
-          }
-          return '<li class="item is-archived">' + inner + "</li>";
+            '<button type="button" class="btn btn-ghost btn-small btn-del-prod" data-del-product="' + esc(p.id) + '">Borrar</button></div>';
+          return '<li class="item prod-card is-archived' + prodStateClass(p.stock) + '">' + prodMedia(p) + '<div class="item-main prod-body">' + inner + "</div></li>";
         }).join("") + "</ul>";
       }
       function renderProducts() {
@@ -2925,21 +3040,17 @@
           box.innerHTML = '<div class="empty"><strong>Sin resultados para «' + esc(q) + '»</strong>Prueba con otra palabra (color, modelo) o limpia el buscador.</div>';
           return;
         }
-        box.innerHTML = '<ul class="items">' + sorted.map(function (p) {
+        box.innerHTML = '<ul class="items products-list">' + sorted.map(function (p) {
           var inner =
-            '<div class="line1"><span class="iname">' + esc(p.nombre) + '</span>' + amountStack('<span class="iamount num">' + money(p.precio) + "</span>", p.precio) + "</div>" +
-            '<div class="meta">' + stockChip(p.stock) +
-            (productCost(p) != null ? "<span>Costo " + money(p.costo) + bsParen(p.costo) + " c/u</span>" + '<span class="util">Ganancia ' + money(p.precio - p.costo) + bsParen(p.precio - p.costo) + " c/u" + (p.precio > 0 ? " (" + Math.round((p.precio - p.costo) / p.precio * 100) + "%)" : "") + "</span>" : "") +
-            (supplierName(p) ? "<span>Proveedor: " + esc(supplierName(p)) + "</span>" : "") + "</div>" +
-            (p.tallas && p.tallas.length ? '<div class="meta">' + p.tallas.map(function (t) { return sizeChip(t); }).join("") + "</div>" : "") +
-            (p.nota ? '<div class="note">' + esc(p.nota) + "</div>" : "") +
-            '<div class="actions"><button type="button" class="btn btn-ghost btn-small" data-edit-product="' + esc(p.id) + '">Editar</button>' +
+            '<div class="prod-top"><span class="iname">' + esc(p.nombre) + "</span>" + prodStockBadge(p.stock, false) + "</div>" +
+            prodStats(p) +
+            prodSizes(p) +
+            (p.nota ? '<div class="prod-note">' + esc(p.nota) + "</div>" : "") +
+            prodSupplier(p) +
+            '<div class="prod-actions"><button type="button" class="btn btn-small btn-edit-prod" data-edit-product="' + esc(p.id) + '">Editar</button>' +
             (p.stock <= 0 ? '<button type="button" class="btn btn-archive btn-small" data-archive-product="' + esc(p.id) + '">Archivar</button>' : "") +
-            '<button type="button" class="btn btn-ghost btn-small" data-del-product="' + esc(p.id) + '">Borrar</button></div>';
-          if (p.foto) {
-            return '<li class="item has-photo"><img class="prod-thumb" src="' + esc(p.foto) + '" alt="Foto de ' + esc(p.nombre) + '" data-lightbox-img data-caption="' + esc(p.nombre) + '" /><div class="item-main">' + inner + "</div></li>";
-          }
-          return '<li class="item">' + inner + "</li>";
+            '<button type="button" class="btn btn-ghost btn-small btn-del-prod" data-del-product="' + esc(p.id) + '">Borrar</button></div>';
+          return '<li class="item prod-card' + prodStateClass(p.stock) + '">' + prodMedia(p) + '<div class="item-main prod-body">' + inner + "</div></li>";
         }).join("") + "</ul>";
       }
       /* ---------- Tallas en el formulario de producto ---------- */

@@ -239,7 +239,7 @@
       /* ---------- Forms ---------- */
       form .field { margin-bottom: 12px; }
       form label.flabel { display: block; font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
-      form input[type="text"], form input[type="number"], form input[type="date"], form input[type="tel"], form select, form textarea {
+      form input[type="text"], form input[type="number"], form input[type="date"], form input[type="tel"], form input[type="email"], form input[type="password"], form select, form textarea {
         width: 100%; font: inherit; color: var(--ink); background: var(--surface-2);
         border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-height: 2.75rem;
       }
@@ -592,18 +592,10 @@
       .account-row .ar-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
       .account-row .ar-label { font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
       .account-row .ar-label::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--stitch); flex: none; }
-      .account-row .ar-phone { font-size: 1.02rem; font-weight: 700; overflow-wrap: anywhere; }
+      .account-row .ar-email { font-size: 1.02rem; font-weight: 700; overflow-wrap: anywhere; }
       .account-row .ar-sync { font-size: .85rem; font-weight: 600; color: var(--ok); }
       .account-row .btn { flex: none; }
       @media (max-width: 520px) { .account-row { flex-wrap: wrap; } .account-row .btn { width: 100%; } }
-      /* Verificación por SMS al registrar la cuenta */
-      .auth-code-input { text-align: center; font-size: 1.35rem !important; letter-spacing: .35em; font-weight: 700; }
-      #recaptcha-container { display: flex; justify-content: center; }
-      #recaptcha-container:empty { display: none; }
-      .auth-code-step p { margin: 0 0 14px; }
-      .auth-code-actions { display: flex; gap: 9px; margin-top: 10px; }
-      .auth-code-actions .btn { flex: 1; }
-
     </style>
   </head>
   <body class="gate-open">
@@ -1160,7 +1152,7 @@
         <div class="account-row" id="accountRow" hidden>
           <div class="ar-main">
             <span class="ar-label">Cuenta en la nube</span>
-            <span class="ar-phone">Número <span class="num" id="accountPhone"></span></span>
+            <span class="ar-email"><span id="accountEmail"></span></span>
             <span class="ar-sync" id="syncStatus">Guardado en la nube</span>
           </div>
           <button type="button" class="btn btn-ghost btn-small" id="signOutBtn">Cerrar sesión</button>
@@ -1203,11 +1195,11 @@
       <div class="lb-caption" id="lightboxCaption"></div>
     </div>
 
-    <!-- Acceso con cuenta: número de la tienda + contraseña; los datos viven en la nube (Firebase) -->
+    <!-- Acceso con cuenta: correo electrónico (Gmail) + contraseña; los datos viven en la nube (Firebase) -->
     <div class="gate auth-gate" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <div class="gate-card">
         <h2 id="authTitle">Entra a tu inventario</h2>
-        <p id="authIntro">Entra con el <strong>número de teléfono de tu tienda</strong> y tu contraseña. Tus productos, ventas y pedidos se guardan en tu cuenta en la nube, para verlos desde cualquier teléfono.</p>
+        <p id="authIntro">Entra con tu <strong>correo electrónico</strong> y tu contraseña. Tus productos, ventas y pedidos se guardan en tu cuenta en la nube, para verlos desde cualquier teléfono.</p>
         <div class="auth-switch" id="authSwitch" role="group" aria-label="Entrar o crear cuenta">
           <button type="button" id="authModeLogin" aria-pressed="true">Ya tengo cuenta</button>
           <button type="button" id="authModeRegister" aria-pressed="false">Crear cuenta</button>
@@ -1215,10 +1207,9 @@
         <div class="form-err" id="authErr"></div>
         <form id="authForm" novalidate>
           <div class="field">
-            <label class="flabel" for="authPhone">Número de teléfono de la tienda *</label>
-            <input type="tel" id="authPhone" placeholder="Ej.: 0414 123 45 67" autocomplete="username" maxlength="30" />
-            <div class="hint">Es tu registro único: con este mismo número y tu contraseña entras desde cualquier teléfono.</div>
-            <div class="hint" id="authSmsHint" hidden>Al crear la cuenta te enviaremos un <strong>código de 6 dígitos por SMS</strong> a este número para verificar que es tuyo. Recién después de poner el código se crea tu cuenta con tu contraseña.</div>
+            <label class="flabel" for="authEmail">Correo electrónico *</label>
+            <input type="email" id="authEmail" placeholder="Ej.: tutienda@gmail.com" autocomplete="username" maxlength="120" />
+            <div class="hint">Es tu cuenta: con este mismo correo y tu contraseña entras desde cualquier teléfono.</div>
           </div>
           <div class="field">
             <label class="flabel" for="authPass">Contraseña *</label>
@@ -1230,25 +1221,7 @@
           <div class="mrow">
             <button type="button" class="btn btn-ghost" id="authOfflineBtn" hidden>Entrar sin cuenta (solo este teléfono)</button>
           </div>
-          <div id="recaptcha-container" aria-hidden="true"></div>
         </form>
-        <div class="auth-code-step" id="authCodeStep" hidden>
-          <p>Te enviamos un <strong>código de 6 dígitos por SMS</strong> al número <strong class="num" id="authCodeSentTo"></strong>. Escríbelo aquí para verificar que el número es tuyo y terminar de crear tu cuenta.</p>
-          <div class="form-err" id="authCodeErr"></div>
-          <form id="authCodeForm" novalidate>
-            <div class="field">
-              <label class="flabel" for="authCode">Código SMS *</label>
-              <input type="text" class="auth-code-input" id="authCode" placeholder="------" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
-              <div class="hint">El código puede tardar un poco en llegar. Si no llega, toca «Reenviar código».</div>
-            </div>
-            <button type="submit" class="btn btn-primary" id="authCodeSubmit">Verificar código y crear mi cuenta</button>
-            <div class="hint" id="authCodeBusy" hidden style="margin-top: 8px;">Verificando el código…</div>
-            <div class="auth-code-actions">
-              <button type="button" class="btn btn-ghost" id="authCodeResend">Reenviar código</button>
-              <button type="button" class="btn btn-ghost" id="authCodeBack">Volver</button>
-            </div>
-          </form>
-        </div>
       </div>
     </div>
 
@@ -3906,26 +3879,22 @@
          la abre si la tienda aún no tiene nombre. */
 
       /* ================= Cuenta en la nube (Firebase) =================
-         Cuenta real: la tienda entra con su número de teléfono y una
-         contraseña desde cualquier teléfono, y sus datos (productos, ventas,
-         pedidos, gastos, proveedores y el nombre, teléfono y logo de la
-         tienda) se guardan en la nube, en su propio nodo users/<uid> del
-         proyecto mi-inventario, cuyas reglas solo dejan a cada usuario ver y
-         escribir su propio nodo. Por dentro el número funciona como correo
-         sintético (<dígitos>@mi-inventario.app), porque el acceso habilitado
-         en el proyecto es Correo electrónico/contraseña.
-         Al REGISTRAR la cuenta, primero se verifica que el número es de la
-         persona: Firebase Phone Auth envía un código de 6 dígitos por SMS
-         (signInWithPhoneNumber con RecaptchaVerifier invisible) y solo
-         cuando el código se confirma se vincula (linkWithCredential) la
-         credencial del correo sintético + contraseña a ESE mismo usuario,
-         así la cuenta queda una sola y los ingresos siguientes siguen
-         siendo con número y contraseña, sin pedir código de nuevo. El guardado local
-         de este dispositivo sigue existiendo como copia: cada cambio se
-         sube a la nube (con una pequeña espera para agrupar cambios), y si
-         otro teléfono cambia algo, el cambio baja solo por el listener. Sin
-         conexión, la app abre con la copia guardada en este teléfono y
-         sincroniza cuando vuelve internet. */
+         Cuenta real: la tienda entra con su correo electrónico (su Gmail)
+         y una contraseña desde cualquier teléfono, y sus datos (productos,
+         ventas, pedidos, gastos, proveedores y el nombre, teléfono y logo
+         de la tienda) se guardan en la nube, en su propio nodo users/<uid>
+         del proyecto mi-inventario, cuyas reglas solo dejan a cada usuario
+         ver y escribir su propio nodo. El acceso es el de Correo
+         electrónico/contraseña de Firebase Authentication: el registro
+         crea la cuenta directamente con createUserWithEmailAndPassword.
+         El teléfono de la tienda
+         es solo un dato de la tienda (se edita en «Editar tienda»), no es
+         el usuario de la cuenta. El guardado local de este dispositivo
+         sigue existiendo como copia: cada cambio se sube a la nube (con
+         una pequeña espera para agrupar cambios), y si otro teléfono
+         cambia algo, el cambio baja solo por el listener. Sin conexión,
+         la app abre con la copia guardada en este teléfono y sincroniza
+         cuando vuelve internet. */
       var FB_CONFIG = {
         apiKey: "AIzaSyDbYnk8cLfs9ds6hinTSYBPWlQ-Z_QN0Vo",
         authDomain: "mi-inventario-a043f.firebaseapp.com",
@@ -3935,25 +3904,14 @@
         messagingSenderId: "246224153576",
         appId: "1:246224153576:web:ac1f3a65901495fa31125d"
       };
-      var cloud = { user: null, ref: null, subscribed: false, applying: false, timer: null, mode: "entrar", confirmationResult: null, recaptchaVerifier: null, pendingPhone: "", pendingPass: "", verifying: false, pendingE164: "" };
+      var cloud = { user: null, ref: null, subscribed: false, applying: false, timer: null, mode: "entrar" };
 
-      function phoneDigits(p) { return String(p || "").replace(/\D/g, ""); }
-      function phoneToEmail(p) { return phoneDigits(p) + "@mi-inventario.app"; }
-      /* Número venezolano a formato internacional E.164 para Phone Auth:
-         0414 123 45 67 -> +584141234567; también acepta 4141234567,
-         584141234567 y +584141234567 tal como los escribe la persona. */
-      function phoneToE164(p) {
-        var d = phoneDigits(p);
-        if (!d) return "";
-        if (d.length === 11 && d.charAt(0) === "0") d = "58" + d.slice(1);
-        else if (d.length === 10) d = "58" + d;
-        return "+" + d;
-      }
-      function accountPhone() {
+      function accountEmail() {
         if (!cloud.user) return "";
-        if (cloud.user.email) return cloud.user.email.split("@")[0];
-        if (cloud.user.phoneNumber) return phoneDigits(cloud.user.phoneNumber);
-        return "";
+        return cloud.user.email || "";
+      }
+      function isValidEmail(v) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
       }
       function asArray(v) {
         if (Array.isArray(v)) return v;
@@ -3987,7 +3945,7 @@
       function setSyncStatus(msg) { var el = $("syncStatus"); if (el) el.textContent = msg; }
       function paintAccount() {
         var row = $("accountRow"); if (!row) return;
-        if (cloud.user) { row.hidden = false; $("accountPhone").textContent = accountPhone(); }
+        if (cloud.user) { row.hidden = false; $("accountEmail").textContent = accountEmail(); }
         else row.hidden = true;
       }
       function applyCloudData(data) {
@@ -4047,11 +4005,6 @@
         document.body.classList.add("gate-open");
       }
       function onUser(user) {
-        /* Durante el registro con código SMS, la confirmación del código
-           inicia sesión con el usuario de teléfono ANTES de vincular la
-           contraseña: no se desbloquea la app hasta que el vínculo termine
-           (el flujo de verificación llama a onUser de nuevo al completar). */
-        if (cloud.verifying) return;
         setAuthBusy(false);
         if (!user) {
           cloud.user = null; cloud.ref = null; cloud.subscribed = false;
@@ -4061,7 +4014,6 @@
           return;
         }
         cloud.user = user;
-        if (!getStorePhone() && accountPhone()) setStorePhone(accountPhone());
         cloud.ref = firebase.database().ref("users/" + user.uid);
         subscribeCloud();
         var decided = false;
@@ -4091,96 +4043,31 @@
       }
       function authErrorMsg(err) {
         var c = err && err.code ? err.code : "";
-        if (c === "auth/user-not-found" || c === "auth/wrong-password" || c === "auth/invalid-credential" || c === "auth/invalid-login-credentials") return "Número o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.";
-        if (c === "auth/email-already-in-use" || c === "auth/credential-already-in-use") return "Ese número ya tiene una cuenta. Toca «Ya tengo cuenta» y entra con tu contraseña.";
+        if (c === "auth/user-not-found" || c === "auth/wrong-password" || c === "auth/invalid-credential" || c === "auth/invalid-login-credentials") return "Correo o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.";
+        if (c === "auth/email-already-in-use" || c === "auth/credential-already-in-use") return "Ese correo ya tiene una cuenta. Toca «Ya tengo cuenta» y entra con tu contraseña.";
+        if (c === "auth/invalid-email") return "Ese correo no se ve válido. Escríbelo completo, ej.: tutienda@gmail.com.";
         if (c === "auth/weak-password") return "La contraseña es muy corta: usa al menos 6 caracteres.";
         if (c === "auth/network-request-failed") return "Sin conexión a internet: la cuenta necesita internet para entrar. Revisa tu conexión e inténtalo de nuevo.";
         if (c === "auth/too-many-requests") return "Demasiados intentos seguidos. Espera unos minutos e inténtalo de nuevo.";
-        if (c === "auth/operation-not-allowed") return "El acceso aún no está activado en el proyecto. Activa «Teléfono» y «Correo electrónico/contraseña» en Firebase Authentication.";
-        if (c === "auth/invalid-phone-number" || c === "auth/missing-phone-number") return "Ese número no se ve completo. Escribe el número de la tienda con su código (ej.: 0414 123 45 67).";
-        if (c === "auth/quota-exceeded") return "Por hoy se acabaron los SMS de verificación que permite el plan gratuito. Inténtalo de nuevo mañana.";
-        if (c === "auth/captcha-check-failed" || c === "auth/invalid-app-credential" || c === "auth/missing-app-credential" || c === "auth/app-not-authorized") return "No se pudo verificar que no eres un robot, o este sitio no está autorizado para enviar el SMS. Revisa que el dominio esté en los dominios autorizados de Firebase Authentication e inténtalo de nuevo.";
-        if (c === "auth/invalid-verification-code" || c === "auth/missing-verification-code") return "Ese código no es correcto. Revisa el SMS e inténtalo de nuevo.";
-        if (c === "auth/code-expired" || c === "auth/session-expired") return "Ese código ya venció. Toca «Reenviar código» para recibir uno nuevo.";
-        if (c === "auth/provider-already-linked") return "Ese número ya tiene una cuenta. Toca «Ya tengo cuenta» y entra con tu contraseña.";
+        if (c === "auth/operation-not-allowed") return "El acceso aún no está activado en el proyecto. Activa «Correo electrónico/contraseña» en Firebase Authentication.";
+        if (c === "auth/user-disabled") return "Esta cuenta está desactivada. Revisa el proyecto en Firebase Authentication.";
         return "No se pudo entrar (" + (c || "error desconocido") + "). Inténtalo de nuevo.";
       }
       function setAuthBusy(b) {
         var s = $("authSubmit"); if (s) s.disabled = b;
         var busy = $("authBusy"); if (busy) busy.hidden = !b;
-        if (busy && b) busy.textContent = cloud.mode === "registro" ? "Enviando el código por SMS…" : "Conectando con tu cuenta…";
-      }
-      function setCodeBusy(b) {
-        var s = $("authCodeSubmit"); if (s) s.disabled = b;
-        var r = $("authCodeResend"); if (r) r.disabled = b;
-        var busy = $("authCodeBusy"); if (busy) busy.hidden = !b;
-      }
-      function showCodeStep() {
-        $("authForm").hidden = true;
-        var sw = $("authSwitch"); if (sw) sw.hidden = true;
-        hideErr("authErr");
-        $("authCodeSentTo").textContent = cloud.pendingE164 || cloud.pendingPhone;
-        $("authCodeStep").hidden = false;
-        $("authTitle").textContent = "Verifica tu número";
-        var c = $("authCode"); if (c) { c.value = ""; setTimeout(function () { try { c.focus(); } catch (e) {} }, 60); }
-      }
-      function hideCodeStep() {
-        $("authCodeStep").hidden = true;
-        hideErr("authCodeErr");
-        $("authForm").hidden = false;
-        var sw = $("authSwitch"); if (sw) sw.hidden = false;
-        $("authTitle").textContent = cloud.mode === "registro" ? "Crea la cuenta de tu tienda" : "Entra a tu inventario";
-      }
-      function clearRecaptcha() {
-        if (cloud.recaptchaVerifier) { try { cloud.recaptchaVerifier.clear(); } catch (e) {} cloud.recaptchaVerifier = null; }
-        var box = $("recaptcha-container"); if (box) box.innerHTML = "";
-      }
-      function cancelPhoneVerification(signOutUser) {
-        cloud.confirmationResult = null;
-        cloud.pendingPass = "";
-        cloud.verifying = false;
-        clearRecaptcha();
-        hideCodeStep();
-        if (signOutUser && window.firebase && firebase.auth && firebase.auth().currentUser) {
-          firebase.auth().signOut().catch(function () {});
-        }
-      }
-      /* Envía (o reenvía) el código SMS con Phone Auth. El RecaptchaVerifier
-         es invisible: Firebase lo exige para mandar el SMS desde la web. */
-      function sendPhoneCode() {
-        clearRecaptcha();
-        try {
-          cloud.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
-        } catch (e) {
-          setAuthBusy(false); setCodeBusy(false);
-          showErr($("authCodeStep").hidden ? "authErr" : "authCodeErr", "No se pudo preparar la verificación. Recarga la página e inténtalo de nuevo.");
-          return;
-        }
-        var verifier = cloud.recaptchaVerifier;
-        firebase.auth().signInWithPhoneNumber(cloud.pendingE164, verifier).then(function (confirmationResult) {
-          cloud.confirmationResult = confirmationResult;
-          setAuthBusy(false); setCodeBusy(false);
-          hideErr("authCodeErr");
-          showCodeStep();
-          toast("Código enviado por SMS a " + cloud.pendingE164);
-        }).catch(function (err) {
-          setAuthBusy(false); setCodeBusy(false);
-          clearRecaptcha();
-          showErr($("authCodeStep").hidden ? "authErr" : "authCodeErr", authErrorMsg(err));
-        });
+        if (busy && b) busy.textContent = cloud.mode === "registro" ? "Creando tu cuenta…" : "Conectando con tu cuenta…";
       }
       function setAuthMode(mode) {
-        if (!$("authCodeStep").hidden) cancelPhoneVerification(false);
         cloud.mode = mode;
         $("authModeLogin").setAttribute("aria-pressed", mode === "entrar" ? "true" : "false");
         $("authModeRegister").setAttribute("aria-pressed", mode === "registro" ? "true" : "false");
-        $("authSubmit").textContent = mode === "registro" ? "Enviar código por SMS" : "Entrar";
+        $("authSubmit").textContent = mode === "registro" ? "Crear cuenta" : "Entrar";
         $("authTitle").textContent = mode === "registro" ? "Crea la cuenta de tu tienda" : "Entra a tu inventario";
-        var smsHint = $("authSmsHint"); if (smsHint) smsHint.hidden = mode !== "registro";
         var intro = $("authIntro");
         if (intro) intro.innerHTML = mode === "registro"
-          ? "Crea tu cuenta con el <strong>número de teléfono de tu tienda</strong> y una contraseña. Primero te enviamos un <strong>código por SMS</strong> para verificar que el número es tuyo; después entras siempre con tu número y contraseña, sin código."
-          : "Entra con el <strong>número de teléfono de tu tienda</strong> y tu contraseña. Tus productos, ventas y pedidos se guardan en tu cuenta en la nube, para verlos desde cualquier teléfono.";
+          ? "Crea tu cuenta con tu <strong>correo electrónico</strong> y una contraseña. Desde ahí entras siempre con ese correo y tu contraseña, desde cualquier teléfono."
+          : "Entra con tu <strong>correo electrónico</strong> y tu contraseña. Tus productos, ventas y pedidos se guardan en tu cuenta en la nube, para verlos desde cualquier teléfono.";
         $("authPass").setAttribute("autocomplete", mode === "registro" ? "new-password" : "current-password");
         hideErr("authErr");
       }
@@ -4189,90 +4076,19 @@
       $("authForm").addEventListener("submit", function (e) {
         e.preventDefault(); hideErr("authErr");
         if (!window.firebase || !firebase.auth) { showErr("authErr", "El acceso a la cuenta no cargó. Revisa tu conexión a internet y recarga la página."); return; }
-        var digits = phoneDigits($("authPhone").value);
-        if (digits.length < 10) { showErr("authErr", "Escribe el número de teléfono completo de tu tienda (ej.: 0414 123 45 67)."); $("authPhone").focus(); return; }
+        var email = String($("authEmail").value || "").trim();
+        if (!isValidEmail(email)) { showErr("authErr", "Escribe tu correo electrónico completo (ej.: tutienda@gmail.com)."); $("authEmail").focus(); return; }
         var pass = $("authPass").value;
         if (!pass || pass.length < 6) { showErr("authErr", "La contraseña debe tener al menos 6 caracteres."); $("authPass").focus(); return; }
+        setAuthBusy(true);
         if (cloud.mode === "registro") {
-          /* Registro: NO se crea la cuenta todavía. Primero va el código SMS;
-             la cuenta (con su contraseña) nace al verificarlo, en el paso 2. */
-          cloud.pendingPhone = digits;
-          cloud.pendingPass = pass;
-          cloud.pendingE164 = phoneToE164(digits);
-          setAuthBusy(true);
-          sendPhoneCode();
+          firebase.auth().createUserWithEmailAndPassword(email, pass)
+            .catch(function (err) { setAuthBusy(false); showErr("authErr", authErrorMsg(err)); });
           return;
         }
-        setAuthBusy(true);
-        firebase.auth().signInWithEmailAndPassword(phoneToEmail(digits), pass)
+        firebase.auth().signInWithEmailAndPassword(email, pass)
           .catch(function (err) { setAuthBusy(false); showErr("authErr", authErrorMsg(err)); });
       });
-      $("authCodeForm").addEventListener("submit", function (e) {
-        e.preventDefault(); hideErr("authCodeErr");
-        if (!cloud.confirmationResult) { showErr("authCodeErr", "Primero pide el código: toca «Reenviar código» o vuelve y envíalo de nuevo."); return; }
-        var code = String($("authCode").value || "").replace(/\D/g, "");
-        if (code.length !== 6) { showErr("authCodeErr", "Escribe el código de 6 dígitos que te llegó por SMS."); $("authCode").focus(); return; }
-        $("authCodeBusy").textContent = "Verificando el código…";
-        setCodeBusy(true);
-        /* Desde aquí onAuthStateChanged queda en pausa (cloud.verifying):
-           la sesión de teléfono no debe abrir la app sin contraseña. */
-        cloud.verifying = true;
-        var pendingEmail = phoneToEmail(cloud.pendingPhone);
-        var pendingPass = cloud.pendingPass;
-        /* confirmationResult["confirm"] es el método de Firebase que
-           confirma el código SMS (no un diálogo del navegador). */
-        cloud.confirmationResult["confirm"](code).then(function (result) {
-          var user = result.user;
-          /* ¿Este número ya tenía la contraseña vinculada? (registro repetido) */
-          var alreadyLinked = false;
-          try {
-            (user.providerData || []).forEach(function (p) { if (p.providerId === "password" && p.email === pendingEmail) alreadyLinked = true; });
-          } catch (e2) {}
-          if (alreadyLinked) {
-            var err0 = new Error("already"); err0.code = "auth/email-already-in-use"; throw err0;
-          }
-          var cred = firebase.auth.EmailAuthProvider.credential(pendingEmail, pendingPass);
-          return user.linkWithCredential(cred).then(function () { return user; });
-        }).then(function (user) {
-          var done = function (u) {
-            cloud.verifying = false;
-            cloud.pendingPass = "";
-            cloud.confirmationResult = null;
-            clearRecaptcha();
-            setCodeBusy(false);
-            hideCodeStep();
-            toast("Número verificado: tu cuenta quedó creada");
-            onUser(u || firebase.auth().currentUser);
-          };
-          /* Recargar el usuario para que ya traiga el correo sintético
-             vinculado; si la recarga falla, se sigue con el usuario actual. */
-          if (user && user.reload) user.reload().then(function () { done(firebase.auth().currentUser || user); }).catch(function () { done(user); });
-          else done(user);
-        }).catch(function (err) {
-          cloud.verifying = false;
-          setCodeBusy(false);
-          var c = err && err.code ? err.code : "";
-          if (c === "auth/invalid-verification-code" || c === "auth/missing-verification-code" || c === "auth/code-expired" || c === "auth/session-expired") {
-            /* Código malo o vencido: sigue en el paso del código, sin salir. */
-            showErr("authCodeErr", authErrorMsg(err));
-            return;
-          }
-          /* La contraseña no se pudo vincular (ese número ya tenía cuenta):
-             se cierra la sesión de teléfono recién abierta y se vuelve al
-             paso 1 con el aviso, para que entre con «Ya tengo cuenta». */
-          cancelPhoneVerification(true);
-          setAuthMode("entrar");
-          showErr("authErr", authErrorMsg(err));
-        });
-      });
-      $("authCodeResend").addEventListener("click", function () {
-        hideErr("authCodeErr");
-        if (!cloud.pendingPhone) { cancelPhoneVerification(false); return; }
-        $("authCodeBusy").textContent = "Reenviando el código…";
-        setCodeBusy(true);
-        sendPhoneCode();
-      });
-      $("authCodeBack").addEventListener("click", function () { cancelPhoneVerification(false); });
       $("authOfflineBtn").addEventListener("click", function () {
         unlockApp();
         toast("Sin cuenta: los datos se guardan solo en este teléfono");
@@ -4289,14 +4105,14 @@
         document.body.classList.remove("gate-open");
         cloud.applying = true;
         state = { products: [], sales: [], orders: [], expenses: [], suppliers: [] };
-        setStoreName(""); setStorePhone(accountPhone()); setStoreLogo("");
+        setStoreName(""); setStorePhone(""); setStoreLogo("");
         try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
         cloud.applying = false;
         pushCloudNow();
         unlockApp();
       });
       $("signOutBtn").addEventListener("click", function () {
-        askConfirm("¿Cerrar sesión?", "Saldrás de tu cuenta en este teléfono. Tus datos quedan guardados en la nube y volverás a verlos al entrar con tu número y contraseña.", function () {
+        askConfirm("¿Cerrar sesión?", "Saldrás de tu cuenta en este teléfono. Tus datos quedan guardados en la nube y volverás a verlos al entrar con tu correo y contraseña.", function () {
           if (cloud.ref) { try { cloud.ref.off(); } catch (e) {} }
           cloud.subscribed = false;
           firebase.auth().signOut().then(function () { toast("Sesión cerrada"); });

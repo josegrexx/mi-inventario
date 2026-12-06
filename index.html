@@ -712,6 +712,30 @@
       .account-row .ar-sync { font-size: .85rem; font-weight: 600; color: var(--ok); }
       .account-row .btn { flex: none; }
       @media (max-width: 520px) { .account-row { flex-wrap: wrap; } .account-row .btn { width: 100%; } }
+
+      /* ---------- Elegir versión: Pro o Lite ---------- */
+      .version-gate { z-index: 85; }
+      .version-card { max-width: 460px; }
+      .version-options { display: flex; flex-direction: column; gap: 12px; }
+      .version-option {
+        display: flex; align-items: center; gap: 14px; width: 100%;
+        text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 16px; text-decoration: none; box-sizing: border-box;
+      }
+      .version-option:focus-visible { outline: 2px solid var(--stitch); outline-offset: 2px; }
+      .version-option .vo-badge {
+        flex: none; width: 54px; height: 54px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: .92rem; letter-spacing: .03em; color: var(--surface);
+      }
+      .version-option .vo-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .version-option .vo-title { font-size: 1.18rem; font-weight: 800; }
+      .version-option .vo-desc { font-size: .9rem; color: var(--muted); line-height: 1.35; }
+      .version-option .vo-arrow { flex: none; color: var(--muted); font-size: 1.35rem; font-weight: 700; line-height: 1; }
+      .version-option.pro { border-color: var(--denim); background: var(--denim-soft); }
+      .version-option.pro .vo-badge { background: var(--denim); }
+      .version-option.lite .vo-badge { background: var(--stitch); }
     </style>
   </head>
   <body class="gate-open">
@@ -1271,6 +1295,7 @@
           <div class="is-actions">
             <button type="button" class="btn btn-ghost btn-small" id="editStoreBtn">Editar tienda</button>
             <button type="button" class="btn btn-ghost btn-small" id="editLogoBtn">Subir logo</button>
+            <button type="button" class="btn btn-ghost btn-small" id="changeVersionBtn">Cambiar versión</button>
           </div>
         </div>
         <div class="account-row" id="accountRow" hidden>
@@ -1346,6 +1371,32 @@
             <button type="button" class="btn btn-ghost" id="authOfflineBtn" hidden>Entrar sin cuenta (solo este teléfono)</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Elegir versión al entrar: Pro (esta app completa) o Lite (la app Lite, misma cuenta y datos) -->
+    <div class="gate version-gate" id="versionGate" role="dialog" aria-modal="true" aria-labelledby="versionTitle" hidden>
+      <div class="gate-card version-card">
+        <h2 id="versionTitle">¿Qué versión quieres usar?</h2>
+        <p>Elige cómo quieres trabajar hoy. Las dos versiones usan tu misma cuenta y tus mismos datos, y puedes cambiar cuando quieras desde Inventario.</p>
+        <div class="version-options">
+          <button type="button" class="version-option pro" id="versionProBtn">
+            <span class="vo-badge">PRO</span>
+            <span class="vo-main">
+              <span class="vo-title">Versión Pro</span>
+              <span class="vo-desc">Esta app completa, como hasta ahora: Productos, Ventas, Pedidos, Clientes, Gastos, Proveedores e Inventario.</span>
+            </span>
+            <span class="vo-arrow" aria-hidden="true">&rsaquo;</span>
+          </button>
+          <a class="version-option lite" id="versionLiteLink" href="https://josegrexx.github.io/mi-inventario-lite/">
+            <span class="vo-badge">LITE</span>
+            <span class="vo-main">
+              <span class="vo-title">Versión Lite</span>
+              <span class="vo-desc">Solo lo esencial: Productos, Ventas, Pedidos e Inventario. Te lleva a la app Lite.</span>
+            </span>
+            <span class="vo-arrow" aria-hidden="true">&rsaquo;</span>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -4155,13 +4206,25 @@
       }
       function hideAuthGate() {
         $("authGate").hidden = true;
-        if ($("storeGate").hidden && $("migrateGate").hidden) document.body.classList.remove("gate-open");
+        if ($("storeGate").hidden && $("migrateGate").hidden && $("versionGate").hidden) document.body.classList.remove("gate-open");
+      }
+      function showVersionGate() {
+        $("versionGate").hidden = false;
+        document.body.classList.add("gate-open");
+      }
+      function hideVersionGate() {
+        $("versionGate").hidden = true;
+        if ($("authGate").hidden && $("storeGate").hidden && $("migrateGate").hidden) document.body.classList.remove("gate-open");
       }
       function unlockApp() {
         hideAuthGate();
         paintAccount();
         paintStoreName();
         renderAll();
+        showVersionGate();
+      }
+      function enterProVersion() {
+        hideVersionGate();
         if (!getStoreName()) openStoreGate();
       }
       function showMigrateGate() {
@@ -4174,6 +4237,7 @@
         if (!user) {
           cloud.user = null; cloud.ref = null; cloud.subscribed = false;
           $("migrateGate").hidden = true;
+          $("versionGate").hidden = true;
           paintAccount();
           showAuthGate();
           return;
@@ -4276,6 +4340,8 @@
         pushCloudNow();
         unlockApp();
       });
+      $("versionProBtn").addEventListener("click", enterProVersion);
+      $("changeVersionBtn").addEventListener("click", showVersionGate);
       $("signOutBtn").addEventListener("click", function () {
         askConfirm("¿Cerrar sesión?", "Saldrás de tu cuenta en este teléfono. Tus datos quedan guardados en la nube y volverás a verlos al entrar con tu correo y contraseña.", function () {
           if (cloud.ref) { try { cloud.ref.off(); } catch (e) {} }

@@ -700,6 +700,10 @@
       .auth-switch { display: flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; margin-bottom: 14px; }
       .auth-switch button { flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: .92rem; border-radius: 7px; padding: 8px 6px; cursor: pointer; }
       .auth-switch button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+      .form-ok { display: none; background: var(--ok-soft); color: var(--ok); border-radius: 8px; padding: 10px 12px; font-size: .92rem; font-weight: 600; line-height: 1.45; margin-bottom: 12px; }
+      .form-ok.show { display: block; }
+      .auth-forgot { display: block; width: 100%; margin-top: 12px; padding: 6px; border: 0; background: transparent; color: var(--denim); font: inherit; font-size: .95rem; font-weight: 700; text-align: center; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      .auth-forgot:hover { color: var(--stitch); }
       .account-row {
         display: flex; align-items: center; gap: 12px;
         background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
@@ -1367,10 +1371,27 @@
           </div>
           <button type="submit" class="btn btn-primary" id="authSubmit">Entrar</button>
           <div class="hint" id="authBusy" hidden style="margin-top: 8px;">Conectando con tu cuenta…</div>
+          <button type="button" class="auth-forgot" id="authForgotBtn">¿Olvidaste tu contraseña? Recuperar cuenta</button>
           <div class="mrow">
             <button type="button" class="btn btn-ghost" id="authOfflineBtn" hidden>Entrar sin cuenta (solo este teléfono)</button>
           </div>
         </form>
+        <div id="authRecover" hidden>
+          <div class="form-err" id="recoverErr"></div>
+          <div class="form-ok" id="recoverOk"></div>
+          <form id="recoverForm" novalidate>
+            <div class="field">
+              <label class="flabel" for="recoverEmail">Correo electrónico de tu cuenta *</label>
+              <input type="email" id="recoverEmail" placeholder="Ej.: tutienda@gmail.com" autocomplete="username" maxlength="120" />
+              <div class="hint">Te enviaremos un correo con un enlace para crear una contraseña nueva.</div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="recoverSubmit">Enviar correo de recuperación</button>
+            <div class="hint" id="recoverBusy" hidden style="margin-top: 8px;">Enviando el correo…</div>
+            <div class="mrow">
+              <button type="button" class="btn btn-ghost" id="recoverBackBtn">Volver a entrar</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -4289,6 +4310,10 @@
       }
       function setAuthMode(mode) {
         cloud.mode = mode;
+        $("authRecover").hidden = true;
+        $("authSwitch").hidden = false;
+        $("authForm").hidden = false;
+        $("authForgotBtn").hidden = mode !== "entrar";
         $("authModeLogin").setAttribute("aria-pressed", mode === "entrar" ? "true" : "false");
         $("authModeRegister").setAttribute("aria-pressed", mode === "registro" ? "true" : "false");
         $("authSubmit").textContent = mode === "registro" ? "Crear cuenta" : "Entrar";
@@ -4317,6 +4342,50 @@
         }
         firebase.auth().signInWithEmailAndPassword(email, pass)
           .catch(function (err) { setAuthBusy(false); showErr("authErr", authErrorMsg(err)); });
+      });
+      /* ---------- Recuperar cuenta: correo de restablecimiento ---------- */
+      function setRecoverBusy(b) {
+        var s = $("recoverSubmit"); if (s) s.disabled = b;
+        var busy = $("recoverBusy"); if (busy) busy.hidden = !b;
+      }
+      function showRecover() {
+        hideErr("authErr"); hideErr("recoverErr");
+        $("recoverOk").classList.remove("show"); $("recoverOk").textContent = "";
+        $("authSwitch").hidden = true;
+        $("authForm").hidden = true;
+        $("authRecover").hidden = false;
+        $("authTitle").textContent = "Recupera tu cuenta";
+        $("authIntro").innerHTML = "Escribe el <strong>correo electrónico</strong> de tu cuenta y te enviaremos un correo para restablecer tu contraseña y crear una nueva.";
+        var em = String($("authEmail").value || "").trim();
+        if (em) $("recoverEmail").value = em;
+        $("recoverEmail").focus();
+      }
+      function hideRecover() {
+        $("authRecover").hidden = true;
+        setAuthMode(cloud.mode || "entrar");
+      }
+      $("authForgotBtn").addEventListener("click", showRecover);
+      $("recoverBackBtn").addEventListener("click", hideRecover);
+      $("recoverForm").addEventListener("submit", function (e) {
+        e.preventDefault(); hideErr("recoverErr");
+        $("recoverOk").classList.remove("show"); $("recoverOk").textContent = "";
+        if (!window.firebase || !firebase.auth) { showErr("recoverErr", "El acceso a la cuenta no cargó. Revisa tu conexión a internet y recarga la página."); return; }
+        var email = String($("recoverEmail").value || "").trim();
+        if (!isValidEmail(email)) { showErr("recoverErr", "Escribe el correo electrónico completo de tu cuenta (ej.: tutienda@gmail.com)."); $("recoverEmail").focus(); return; }
+        setRecoverBusy(true);
+        firebase.auth().sendPasswordResetEmail(email)
+          .then(function () {
+            setRecoverBusy(false);
+            var ok = $("recoverOk");
+            ok.textContent = "¡Listo! Te enviamos un correo a " + email + ". Revisa tu bandeja de entrada (y la carpeta de spam o correo no deseado) y toca el enlace para crear tu contraseña nueva. Después vuelve aquí y entra con tu correo y la contraseña nueva.";
+            ok.classList.add("show");
+          })
+          .catch(function (err) {
+            setRecoverBusy(false);
+            var c = err && err.code ? err.code : "";
+            if (c === "auth/user-not-found") { showErr("recoverErr", "No hay ninguna cuenta con ese correo. Revisa que esté bien escrito o toca «Volver a entrar» y crea una cuenta nueva."); return; }
+            showErr("recoverErr", authErrorMsg(err));
+          });
       });
       $("authOfflineBtn").addEventListener("click", function () {
         unlockApp();

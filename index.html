@@ -178,7 +178,7 @@
       main { padding-bottom: 112px; }
       .tabs {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-        display: flex; gap: 2px;
+        display: flex; gap: 2px; overflow: hidden;
         background: var(--surface);
         border-top: 1px solid var(--line);
         box-shadow: 0 -8px 28px -10px rgba(18, 40, 63, .28);
@@ -230,6 +230,8 @@
       .tabs .badge {
         position: absolute; top: 1px; left: calc(50% + 4px); z-index: 1;
       }
+      /* La insignia de la última pestaña se corre un poco a la izquierda para que no sobresalga del borde de la pantalla */
+      #tab-inventario .badge { left: calc(50% - 4px); }
       .badge.badge-danger { background: var(--danger); color: #fff; }
       .tabs button[aria-selected="true"] .badge.badge-danger { background: var(--danger); color: #fff; }
 
@@ -1409,7 +1411,7 @@
             </span>
             <span class="vo-arrow" aria-hidden="true">&rsaquo;</span>
           </button>
-          <a class="version-option lite" id="versionLiteLink" href="https://josegrexx.github.io/mi-inventario-lite/">
+          <a class="version-option lite" id="versionLiteLink" href="https://mi-inventario-a043f.web.app/">
             <span class="vo-badge">LITE</span>
             <span class="vo-main">
               <span class="vo-title">Versión Lite</span>
